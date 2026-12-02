@@ -1,30 +1,20 @@
 <mxfile host="app.diagrams.net">
-  <diagram name="Sayfa-1" id="wEcO36-5eGhVTMrXDN-o">
-    <mxGraphModel dx="643" dy="946" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+  <diagram name="HomeSense C4" id="homesense-c4">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="900" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="p" parent="1" style="rounded=1;whiteSpace=wrap;fillColor=#08427B;fontColor=#ffffff;" value="Homeowner&#xa;[Person]&#xa;Monitors the home and controls the heater" vertex="1">
-          <mxGeometry height="100" width="240" x="300" y="40" as="geometry" />
-        </mxCell>
-        <mxCell id="b" parent="1" style="rounded=1;whiteSpace=wrap;fillColor=#438DD5;fontColor=#ffffff;" value="Backend API&#xa;[Container: Python, Flask]&#xa;Business logic, exposes REST API" vertex="1">
-          <mxGeometry height="100" width="240" x="300" y="240" as="geometry" />
-        </mxCell>
-        <mxCell id="s" parent="1" style="shape=cylinder3;whiteSpace=wrap;size=15;fillColor=#438DD5;fontColor=#ffffff;" value="Azure Blob Storage&#xa;[Container: Azure Storage]&#xa;Stores readings and commands as JSON" vertex="1">
-          <mxGeometry height="130" width="240" x="300" y="440" as="geometry" />
-        </mxCell>
-        <mxCell id="d" parent="1" style="rounded=1;whiteSpace=wrap;fillColor=#438DD5;fontColor=#ffffff;" value="Device Simulator&#xa;[Container: Python]&#xa;Simulates the smart home device" vertex="1">
-          <mxGeometry height="100" width="240" x="640" y="455" as="geometry" />
-        </mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="p" style="endArrow=block;endFill=1;" target="b" value="Reads data, sends commands [HTTP/JSON]">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="b" style="endArrow=block;endFill=1;" target="s" value="Reads readings, writes commands">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="d" style="endArrow=block;endFill=1;" target="s" value="Uploads readings, polls commands">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
+        <mxCell id="title" value="HomeSense - Container diagram (C4 level 2)" style="text;fontSize=18;fontStyle=1;align=left;" vertex="1" parent="1"><mxGeometry x="40" y="10" width="500" height="30" as="geometry" /></mxCell>
+        <mxCell id="cloud" value="HomeSense Cloud [Docker Compose / Azure]" style="rounded=0;dashed=1;fillColor=none;strokeColor=#666666;verticalAlign=bottom;align=left;spacingLeft=10;spacingBottom=6;fontColor=#444444;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="280" y="225" width="780" height="440" as="geometry" /></mxCell>
+        <mxCell id="p" value="Homeowner&#xa;[Person]&#xa;Uses the REST API from Postman&#xa;to monitor the home / control the heater" style="rounded=1;whiteSpace=wrap;fillColor=#08427B;fontColor=#ffffff;strokeColor=#3C7FC0;" vertex="1" parent="1"><mxGeometry x="330" y="40" width="240" height="110" as="geometry" /></mxCell>
+        <mxCell id="b" value="Backend API&#xa;[Container: Python, Flask, gunicorn]&#xa;REST API + JWT, subscribes to telemetry,&#xa;stores readings, publishes commands" style="rounded=1;whiteSpace=wrap;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;" vertex="1" parent="1"><mxGeometry x="330" y="270" width="240" height="110" as="geometry" /></mxCell>
+        <mxCell id="m" value="MQTT Broker&#xa;[Container: Eclipse Mosquitto 2]&#xa;MQTTS on 8883, mTLS required,&#xa;ACL per device certificate" style="rounded=1;whiteSpace=wrap;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;" vertex="1" parent="1"><mxGeometry x="760" y="270" width="240" height="110" as="geometry" /></mxCell>
+        <mxCell id="s" value="Azure Blob Storage (DB)&#xa;[Container: Azure Storage]&#xa;Readings and last command&#xa;per device as JSON" style="shape=cylinder3;size=15;whiteSpace=wrap;fillColor=#438DD5;fontColor=#ffffff;strokeColor=#3C7FC0;" vertex="1" parent="1"><mxGeometry x="330" y="490" width="240" height="130" as="geometry" /></mxCell>
+        <mxCell id="d" value="Smart Home Device&#xa;[Software System: Python simulator]&#xa;Temperature / humidity / motion,&#xa;heater relay" style="rounded=1;whiteSpace=wrap;fillColor=#999999;fontColor=#ffffff;strokeColor=#3C7FC0;" vertex="1" parent="1"><mxGeometry x="760" y="760" width="240" height="110" as="geometry" /></mxCell>
+        <mxCell id="e0" value="Reads data, sends commands&#xa;[HTTPS + JWT Bearer]" style="endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="p" target="b"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e1" value="Telemetry in,&#xa;commands out&#xa;[MQTTS 8883, mTLS]" style="endArrow=block;endFill=1;startArrow=block;startFill=1;fontSize=11;" edge="1" parent="1" source="b" target="m"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="Stores readings, reads history&#xa;[HTTPS, Blob SDK]" style="endArrow=block;endFill=1;fontSize=11;" edge="1" parent="1" source="b" target="s"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="Publishes telemetry, receives commands&#xa;[MQTTS 8883, mTLS, client cert]" style="endArrow=block;endFill=1;startArrow=block;startFill=1;fontSize=11;" edge="1" parent="1" source="d" target="m"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
