@@ -298,7 +298,7 @@ The HomeSense system consists of these containers:
 
 The editable diagram source is `docs/homesense.drawio`.
 
-The old `simulator.py` (device writing directly to Blob Storage) and the separate `mqtt-broker/` folder were replaced by this setup. They are still in the git history.
+The old `simulator.py` (device writing directly to Blob Storage) and the separate `mqtt-broker/` folder (plain 1883, anonymous) are kept in the repo only for the earlier tasks described above. The current system does not use them: `docker-compose.yml` starts the secured broker, the backend and `mqtt_simulator.py`.
 
 ### Security
 
