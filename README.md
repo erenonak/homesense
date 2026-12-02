@@ -72,6 +72,16 @@ The editable diagram source is `docs/homesense.drawio`.
 
 Certificates are created with `certs/generate-certs.sh`. It builds our own small CA plus the broker, API, backend and device certificates.
 
+### mTLS test
+
+`mtlstest.bat` (run it while the system is up) tries three connections to the broker:
+
+1. The device **with** its own client certificate → connected (CONNACK 0, TLS 1.3).
+2. A client **without** a certificate → rejected by the broker ("certificate required" / "peer did not return a certificate").
+3. Plain MQTT on port **1883** → refused, because there is no plain listener anymore.
+
+![mTLS test](docs/mtlstest.png)
+
 ## Cost estimate
 
 
@@ -216,6 +226,7 @@ backend.py            Flask REST API + MQTT subscriber/publisher
 mqtt_simulator.py     the device (MQTTS + client certificate)
 docker-compose.yml    mosquitto + backend + device
 start.bat / stop.bat  start / stop everything on Windows
+mtlstest.bat          tests MQTTS + mTLS (with cert / without cert / plain 1883)
 mosquitto/config/     mosquitto.conf + acl
 certs/                generate-certs.sh (keys and certs are generated, not committed)
 infra/main.bicep      Azure Storage account + container
