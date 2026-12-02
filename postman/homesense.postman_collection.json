@@ -1,14 +1,80 @@
 {
   "info": {
     "name": "HomeSense API",
-    "description": "Requests for testing the HomeSense REST API: latest reading, reading history and commands for the device. Start the API (docker compose up -d --build) before sending the requests.",
+    "description": "Requests for the HomeSense REST API (HTTPS + JWT). Run 'Login' first - it saves the token, all other requests use it as Bearer token. Set the password variable to API_PASSWORD from your .env. Postman needs certs/ca.crt under Settings > Certificates > CA certificates (self-signed CA).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://127.0.0.1:5000" },
-    { "key": "deviceId", "value": "livingroom-01" }
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:5000"
+    },
+    {
+      "key": "deviceId",
+      "value": "livingroom-01"
+    },
+    {
+      "key": "username",
+      "value": "ahmet"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
   ],
   "item": [
+    {
+      "name": "Login (get JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var body = pm.response.json();",
+              "pm.test(\"Got a bearer token\", function () {",
+              "    pm.expect(body.token_type).to.eql(\"Bearer\");",
+              "    pm.expect(body.access_token).to.be.a(\"string\");",
+              "});",
+              "pm.collectionVariables.set(\"token\", body.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      }
+    },
     {
       "name": "Get latest reading",
       "event": [
@@ -34,8 +100,15 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/devices/{{deviceId}}/readings/latest",
-          "host": ["{{baseUrl}}"],
-          "path": ["devices", "{{deviceId}}", "readings", "latest"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "devices",
+            "{{deviceId}}",
+            "readings",
+            "latest"
+          ]
         }
       }
     },
@@ -62,9 +135,20 @@
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/devices/{{deviceId}}/readings?limit=10",
-          "host": ["{{baseUrl}}"],
-          "path": ["devices", "{{deviceId}}", "readings"],
-          "query": [{ "key": "limit", "value": "10" }]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "devices",
+            "{{deviceId}}",
+            "readings"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
         }
       }
     },
@@ -88,16 +172,31 @@
       ],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"command\": \"heater_on\"\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
           "raw": "{{baseUrl}}/devices/{{deviceId}}/commands",
-          "host": ["{{baseUrl}}"],
-          "path": ["devices", "{{deviceId}}", "commands"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "devices",
+            "{{deviceId}}",
+            "commands"
+          ]
         }
       }
     },
@@ -121,16 +220,31 @@
       ],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"command\": \"heater_off\"\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
           "raw": "{{baseUrl}}/devices/{{deviceId}}/commands",
-          "host": ["{{baseUrl}}"],
-          "path": ["devices", "{{deviceId}}", "commands"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "devices",
+            "{{deviceId}}",
+            "commands"
+          ]
         }
       }
     },
@@ -151,18 +265,78 @@
       ],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"command\": \"explode\"\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": {
           "raw": "{{baseUrl}}/devices/{{deviceId}}/commands",
-          "host": ["{{baseUrl}}"],
-          "path": ["devices", "{{deviceId}}", "commands"]
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "devices",
+            "{{deviceId}}",
+            "commands"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get latest reading without token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/devices/{{deviceId}}/readings/latest",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "devices",
+            "{{deviceId}}",
+            "readings",
+            "latest"
+          ]
         }
       }
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }
