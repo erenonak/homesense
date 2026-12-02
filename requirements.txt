@@ -1,2 +1,5 @@
 flask
+gunicorn
 azure-storage-blob
+paho-mqtt>=2.0
+pyjwt

@@ -1,9 +1,46 @@
+# Whole HomeSense system: MQTT broker + Flask backend + device simulator
+#   1) sh certs/generate-certs.sh   (once, see README)
+#   2) docker compose up -d --build
 services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "8883:8883"          # MQTTS only (mTLS)
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - ./certs:/mosquitto/certs:ro
+      - mosquitto-data:/mosquitto/data
+
   backend:
     build: .
-    container_name: homesense-backend
     ports:
-      - "5000:5000"
+      - "5000:5000"          # HTTPS REST API
+    env_file: .env           # CONNECTION_STRING, JWT_SECRET, API_USER, API_PASSWORD
     environment:
-      CONNECTION_STRING: ${CONNECTION_STRING}
-    restart: unless-stopped
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "8883"
+      MQTT_CA: /app/certs/ca.crt
+      MQTT_CERT: /app/certs/homesense-backend.crt
+      MQTT_KEY: /app/certs/homesense-backend.key
+    volumes:
+      - ./certs:/app/certs:ro
+    depends_on:
+      - mosquitto
+
+  device:
+    build: .
+    command: ["python", "-u", "mqtt_simulator.py"]
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "8883"
+      DEVICE_ID: livingroom-01
+      MQTT_CA: /app/certs/ca.crt
+      MQTT_CERT: /app/certs/livingroom-01.crt
+      MQTT_KEY: /app/certs/livingroom-01.key
+    volumes:
+      - ./certs:/app/certs:ro
+    depends_on:
+      - mosquitto
+
+volumes:
+  mosquitto-data:
