@@ -1,0 +1,9 @@
+# backend: reads telemetry of all devices, sends commands to all devices
+user homesense-backend
+topic read homesense/+/telemetry
+topic write homesense/+/commands
+
+# devices (username = certificate CN = device id):
+# only publish their own telemetry and only read their own commands
+pattern write homesense/%u/telemetry
+pattern read homesense/%u/commands
