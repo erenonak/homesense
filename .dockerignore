@@ -2,5 +2,9 @@ config.py
 .env
 __pycache__/
 .git
-mqtt-broker
+_old
+certs
+data
 docs
+postman
+infra
