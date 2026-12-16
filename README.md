@@ -410,6 +410,14 @@ The backend also serves a one-page web dashboard at **https://localhost:5000/** 
 - **Live API inspector** (bottom bar, click to open): every `GET` / `POST` the page sends, with status code, time and raw JSON. The password and the token are masked.
 - Another device: `https://localhost:5000/?device=<deviceId>`.
 
+**Heater on:** the room heats up to 28 °C, and the chart marks the heater-on readings in orange.
+
+![Dashboard with the heater on](docs/dashboard-heater-on.png)
+
+**Heater off:** the device reports `heaterOn: false` and the temperature falls slowly.
+
+![Dashboard with the heater off](docs/dashboard-heater-off.png)
+
 ### Presentation day: start everything with one command
 
 1. Start Docker Desktop and wait until it says *Engine running*.
