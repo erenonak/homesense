@@ -15,7 +15,7 @@ from pathlib import Path
 
 import jwt
 import paho.mqtt.client as mqtt
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
 # ---------- config (everything comes from env / .env, no secrets in code) ----------
 CONNECTION_STRING = os.environ.get("CONNECTION_STRING")
@@ -163,6 +163,19 @@ def jwt_required(view):
 
 # ---------- REST API ----------
 app = Flask(__name__)
+DASHBOARD_DIR = Path(__file__).resolve().parent / "dashboard"
+
+
+# web dashboard: a static page that uses the same REST API (login + JWT) as Postman
+@app.get("/")
+@app.get("/dashboard")
+def dashboard():
+    return send_from_directory(DASHBOARD_DIR, "index.html")
+
+
+@app.get("/dashboard/<path:filename>")
+def dashboard_files(filename):
+    return send_from_directory(DASHBOARD_DIR, filename)
 
 
 @app.get("/health")

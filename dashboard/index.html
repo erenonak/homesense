@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HomeSense // Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/dashboard/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="/dashboard/app.js" defer></script>
+</head>
+<body>
+
+  <!-- ===== top bar ===== -->
+  <header class="bar">
+    <div class="bar__brand">HOMESENSE <span class="bar__sep">//</span> TELEMETRY</div>
+    <div class="bar__device" id="link" data-state="idle">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="mono" id="deviceId">livingroom-01</span>
+      <span class="bar__state" id="linkState">Connecting</span>
+      <span class="bar__mqtt mono" id="mqttState" title="Backend connection to the MQTT broker"></span>
+    </div>
+    <div class="bar__time">
+      <span class="muted">Updated</span>
+      <span class="mono" id="updatedAt">--:--:--</span>
+      <button class="btn-ghost" id="refreshBtn" type="button" aria-label="Refresh now">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="grid" id="app" hidden>
+
+    <!-- ===== hero: temperature ===== -->
+    <section class="panel hero" aria-labelledby="tempLabel">
+      <div class="hero__main">
+        <h2 class="panel__title" id="tempLabel">Room temperature</h2>
+        <div class="temp mono" aria-live="polite">
+          <span class="temp__int" id="tempInt">--</span><span class="temp__dec" id="tempDec">.-</span><span class="temp__unit">°C</span>
+        </div>
+        <p class="trend mono" id="tempTrend">&nbsp;</p>
+
+        <div class="ruler" aria-hidden="true">
+          <div class="ruler__ticks" id="rulerTicks"></div>
+          <div class="ruler__marker" id="rulerMarker"></div>
+          <div class="ruler__labels mono"><span>15</span><span>20</span><span>25</span><span>28 °C</span></div>
+        </div>
+      </div>
+
+      <div class="hero__side">
+        <div class="readout">
+          <h3 class="panel__title">Humidity</h3>
+          <div class="readout__value mono"><span id="humVal">--.-</span><small>%</small></div>
+          <div class="meter" aria-hidden="true"><span id="humBar"></span></div>
+        </div>
+        <div class="readout" id="motionBox" data-motion="unknown">
+          <h3 class="panel__title">Motion sensor</h3>
+          <div class="motion mono">
+            <span class="motion__lamp" aria-hidden="true"></span>
+            <span id="motionVal">NO DATA</span>
+          </div>
+          <p class="readout__note mono" id="motionNote">&nbsp;</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== heater ===== -->
+    <section class="panel heater" id="heaterPanel" data-on="false" data-pending="false" aria-labelledby="heaterLabel">
+      <div class="heater__head">
+        <h2 class="panel__title" id="heaterLabel">Heater</h2>
+        <span class="heater__led" aria-hidden="true"></span>
+      </div>
+
+      <div class="switch-wrap">
+        <button class="switch" id="heaterSwitch" type="button" role="switch" aria-checked="false" aria-labelledby="heaterLabel">
+          <span class="switch__legend switch__legend--off" aria-hidden="true">O</span>
+          <span class="switch__legend switch__legend--on" aria-hidden="true">I</span>
+          <span class="switch__knob" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <div class="switch__print" aria-hidden="true">HEATER POWER</div>
+      </div>
+
+      <dl class="heater__facts">
+        <div><dt>Device reports</dt><dd class="mono" id="heaterReported">--</dd></div>
+        <div><dt>Last command</dt><dd class="mono" id="heaterLastCmd">none this session</dd></div>
+      </dl>
+      <p class="heater__status" id="heaterStatus" role="status">&nbsp;</p>
+    </section>
+
+    <!-- ===== chart ===== -->
+    <section class="panel chart" aria-labelledby="chartLabel">
+      <div class="chart__head">
+        <h2 class="panel__title" id="chartLabel">History <span class="muted mono" id="chartRange"></span></h2>
+        <ul class="legend">
+          <li><span class="key key--temp"></span>Temperature °C</li>
+          <li><span class="key key--hum"></span>Humidity %</li>
+          <li><span class="key key--heat"></span>Heater on</li>
+        </ul>
+      </div>
+      <div class="chart__canvas"><canvas id="chart" aria-label="Temperature and humidity over time" role="img"></canvas></div>
+      <p class="chart__empty" id="chartEmpty" hidden>No readings yet. Start the device with <code>docker compose up -d</code> and the first values show up within 5 seconds.</p>
+    </section>
+  </main>
+
+  <!-- ===== login ===== -->
+  <section class="login" id="login" hidden>
+    <form class="login__card" id="loginForm" autocomplete="on">
+      <div class="login__brand">HOMESENSE <span class="bar__sep">//</span> TELEMETRY</div>
+      <h1>Sign in</h1>
+      <p class="muted">Use the API user from your <code>.env</code> file (<code>API_USER</code> / <code>API_PASSWORD</code>).</p>
+      <label>Username<input name="username" id="loginUser" autocomplete="username" required></label>
+      <label>Password<input name="password" id="loginPass" type="password" autocomplete="current-password" required></label>
+      <p class="login__error" id="loginError" role="alert"></p>
+      <button class="btn-primary" type="submit" id="loginBtn">Sign in</button>
+    </form>
+  </section>
+
+  <!-- ===== API inspector ===== -->
+  <aside class="inspector" id="inspector" data-open="false" aria-label="Live API inspector">
+    <button class="inspector__bar" id="inspectorToggle" type="button" aria-expanded="false" aria-controls="inspectorBody">
+      <span class="inspector__name">Live API inspector</span>
+      <span class="inspector__last mono" id="inspectorLast">No requests yet</span>
+      <span class="inspector__count mono" id="inspectorCount">0 req</span>
+      <span class="inspector__chev" aria-hidden="true"></span>
+    </button>
+    <div class="inspector__body" id="inspectorBody">
+      <div class="inspector__list" role="listbox" aria-label="Requests" id="inspectorList"></div>
+      <div class="inspector__detail">
+        <div class="inspector__detailhead mono">
+          <span id="detailLine">Select a request</span>
+          <button class="btn-dark" id="followBtn" type="button" aria-pressed="true">Following live</button>
+        </div>
+        <pre class="mono" id="detailBody"></pre>
+      </div>
+    </div>
+  </aside>
+
+</body>
+</html>

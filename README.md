@@ -397,3 +397,29 @@ infra/main.bicep      Azure Storage account + container
 postman/              Postman collection
 docs/                 diagrams, screenshots, business context, cost files
 ```
+
+---
+
+## Web Dashboard (Demo)
+
+The backend also serves a one-page web dashboard at **https://localhost:5000/** (also `/dashboard`). It is a static page (`dashboard/`) that uses the same REST API as Postman: it signs in with `POST /auth/login` and sends the JWT with every request. Nothing in the API, the data format or the simulator was changed for it.
+
+- Live temperature, humidity and motion. The page asks `/readings/latest` every 3 seconds and loads the last 60 readings once at start.
+- **Heater power** switch: sends `heater_on` / `heater_off` to `POST /devices/{id}/commands`. It then waits until the device reports the new `heaterOn` value in its telemetry, so the switch shows what the device really did.
+- Chart of the last 5 minutes. Orange areas mark readings where the heater was on.
+- **Live API inspector** (bottom bar, click to open): every `GET` / `POST` the page sends, with status code, time and raw JSON. The password and the token are masked.
+- Another device: `https://localhost:5000/?device=<deviceId>`.
+
+### Presentation day: start everything with one command
+
+1. Start Docker Desktop and wait until it says *Engine running*.
+2. In the project folder (with `certs/` and `.env` already created, see above), double-click **`start.bat`** or run:
+   ```
+   docker compose up -d --build
+   ```
+3. Open **https://localhost:5000/** (`start.bat` opens it for you after 20 seconds).
+   The certificate comes from our own CA, so the browser shows a warning the first time: click *Advanced → Continue to localhost*. To avoid the warning, import `certs/ca.crt` into Windows as a *Trusted Root Certification Authority*.
+4. Sign in with `API_USER` / `API_PASSWORD` from `.env`.
+5. Stop everything with `stop.bat` (or `docker compose down`).
+
+Fonts (Google Fonts) and Chart.js are loaded from a CDN, so the presentation computer needs internet access.
