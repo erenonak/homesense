@@ -418,16 +418,11 @@ The backend also serves a one-page web dashboard at **https://localhost:5000/** 
 
 ![Dashboard with the heater off](docs/dashboard-heater-off.png)
 
-### Presentation day: start everything with one command
+### Running the dashboard
 
-1. Start Docker Desktop and wait until it says *Engine running*.
-2. In the project folder (with `certs/` and `.env` already created, see above), double-click **`start.bat`** or run:
-   ```
-   docker compose up -d --build
-   ```
-3. Open **https://localhost:5000/** (`start.bat` opens it for you after 20 seconds).
-   The certificate comes from our own CA, so the browser shows a warning the first time: click *Advanced → Continue to localhost*. To avoid the warning, import `certs/ca.crt` into Windows as a *Trusted Root Certification Authority*.
-4. Sign in with `API_USER` / `API_PASSWORD` from `.env`.
-5. Stop everything with `stop.bat` (or `docker compose down`).
+1. Start the system as described in [Installation and running (new)](#installation-and-running-new) (`start.bat` or `docker compose up -d --build`).
+2. Open **https://localhost:5000/**. `start.bat` opens it automatically.
+   The HTTPS certificate is signed by the project's own CA (`certs/ca.crt`), so the browser shows a warning the first time. For a local test you can continue to `localhost`.
+3. Sign in with `API_USER` / `API_PASSWORD` from your `.env`.
 
-Fonts (Google Fonts) and Chart.js are loaded from a CDN, so the presentation computer needs internet access.
+The page loads its fonts (Google Fonts) and Chart.js from a CDN, so it needs internet access.
