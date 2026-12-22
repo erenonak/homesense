@@ -33,13 +33,16 @@ The architecture follows the [C4 model](https://c4model.com/).
 
 ### Container diagram
 
-![Container diagram](docs/c4-2-container.png)
+![Container and deployment diagram](docs/c4-diagram.drawio.png)
 
-The HomeSense system consists of three containers:
+The HomeSense system consists of these parts:
 
-1. **Device simulator** (`simulator.py`): generates a reading every 5 seconds, uploads it to Azure Blob Storage, and checks the cloud for new commands.
-2. **Cloud storage**: Azure Blob Storage, container `readings`. Readings are stored as `livingroom-01/<timestamp>.json`, commands as `commands/livingroom-01.json`.
-3. **Backend** (`backend.py`): a Flask application that implements the business logic and exposes the REST API.
+1. **Backend API** (`backend.py`): a Flask application in a Docker container on the Azure VM. It exposes the REST API, stores the readings and publishes commands.
+2. **MQTT broker** (Eclipse Mosquitto): a Docker container on the same Azure VM. The device and the backend talk to each other only through it.
+3. **Cloud storage**: Azure Blob Storage, container `readings`. It is a separate managed service.
+4. **Smart home device** (`mqtt_simulator.py`): the simulated device. In the demo it runs as a container on the same VM.
+
+The details are in [New architecture](#new-architecture) and [Cloud deployment (Azure VM)](#cloud-deployment-azure-vm). The first version, without MQTT and the VM, is kept in [docs/c4-2-container.png](docs/c4-2-container.png).
 
 The REST API is tested with the **Postman collection** in this repository. The editable diagram source is `docs/homesense.drawio`.
 
