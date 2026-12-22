@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project Topic** | HomeSense – smart home monitoring and heater control (IoT + cloud) |
-| **Project Members** | Ahmet |
+| **Project Members** | Ahmet Eren |
 | **GitHub repo** | https://github.com/erenonak/homesense |
 
 > **Update:** after the teacher's feedback the architecture was changed so that the device talks only to the MQTT broker and the Flask backend connects MQTT and the DB. Bonus Task #10 (Security) is also done now. Both are described in [Update: MQTT architecture + Security](#update-mqtt-architecture--security-bonus-task-10) at the end. The sections below show the earlier project tasks.
