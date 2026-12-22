@@ -288,7 +288,7 @@ New container diagram (as asked by the teacher):
 The HomeSense system consists of these containers:
 
 1. **Device** (`mqtt_simulator.py`): the simulated smart home device. It talks **only to the MQTT broker**. Every 5 seconds it publishes a reading to `homesense/<deviceId>/telemetry`, and it listens for commands on `homesense/<deviceId>/commands`.
-2. **MQTT broker** (Eclipse Mosquitto): runs in the cloud between the device and the backend.
+2. **MQTT broker** (Eclipse Mosquitto): runs in Docker on the Azure VM, between the device and the backend.
 3. **Backend** (`backend.py`, Flask + Gunicorn):
    - subscribes to `homesense/+/telemetry` and saves every reading in the DB (MQTT → DB)
    - reads readings from the DB for the REST API (Flask → DB)
@@ -345,6 +345,35 @@ Certificates are created with `certs/generate-certs.sh`. It builds our own small
 
 Without `CONNECTION_STRING`, the backend saves the readings to a local `data/` folder. This is only for testing.
 
+### Cloud deployment (Azure VM)
+
+The backend and the MQTT broker run in the cloud on an **Azure VM** (Ubuntu 24.04), started with Docker Compose. The readings go to **Azure Blob Storage**, which is a separate managed service. For the demo the device simulator runs as a container on the same VM. A real device would be at home and connect to the broker over MQTTS.
+
+1. Create the VM and open port 5000 for the REST API (Azure CLI or Cloud Shell):
+   ```
+   az group create -n homesense-vm-rg -l swedencentral
+   az network public-ip create -g homesense-vm-rg -n hs-ip --sku Standard --allocation-method Static
+   az vm create -g homesense-vm-rg -n hs-vm --image Ubuntu2404 --size Standard_B2ls_v2 \
+     --public-ip-address hs-ip --admin-username azureuser --generate-ssh-keys
+   az network nsg rule create -g homesense-vm-rg --nsg-name hs-vmNSG -n allow5000 \
+     --priority 1100 --destination-port-ranges 5000 --protocol Tcp --access Allow
+   ```
+2. On the VM, run [`infra/vm-setup.sh`](infra/vm-setup.sh) with the public IP. It installs Docker, clones the repo and creates the certificates:
+   ```
+   curl -O https://raw.githubusercontent.com/erenonak/homesense/main/infra/vm-setup.sh
+   sudo bash vm-setup.sh <public-ip>
+   ```
+3. Fill in `/opt/homesense/.env` and start everything:
+   ```
+   cd /opt/homesense
+   sudo docker compose up -d --build
+   ```
+4. Open `https://<public-ip>:5000/`. To check it quickly: `curl -k https://<public-ip>:5000/health`.
+
+Port 8883 is not open to the internet in this setup, because the simulator is on the same VM. For a device outside the VM, port 8883 has to be opened and the VM address added to the broker certificate.
+
+Delete everything after the demo: `az group delete -n homesense-vm-rg`.
+
 ### REST API (new, with JWT)
 
 | Method | Endpoint | Auth | Description |
@@ -394,6 +423,7 @@ mtlstest.bat          tests MQTTS + mTLS (with cert / without cert / plain 1883)
 mosquitto/config/     mosquitto.conf + acl
 certs/                generate-certs.sh (keys and certs are generated, not committed)
 infra/main.bicep      Azure Storage account + container
+infra/vm-setup.sh     prepares the Azure VM (Docker, certificates)
 postman/              Postman collection
 docs/                 diagrams, screenshots, business context, cost files
 ```
